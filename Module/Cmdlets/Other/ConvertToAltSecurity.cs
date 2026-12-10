@@ -1,7 +1,8 @@
 ﻿/// <summary>
 /// Converts X.509 certificates or certificate requests to alternative security identities.
 /// Supports both RSA and ECC public keys, generating various identity formats including SSH keys,
-/// X.509 subject/issuer pairs, and subject key identifiers.
+/// X.509 subject/issuer pairs, subject key identifiers and the Issuer/SID pair used for strong
+/// certificate mapping.
 /// 
 /// .EXAMPLE
 /// $cert = Get-Item cert:\CurrentUser\My\1234567890
@@ -99,6 +100,19 @@ namespace powershellYK.Cmdlets.Other
                         serialNumber = null;
                     }
 
+                    // Extract the SID of the account the certificate is issued to, either from the
+                    // NTDS CA security extension (1.3.6.1.4.1.311.25.2) or from a SID URI in the SAN
+                    string? sid = CertificateSid.FromCertificate(_certificate);
+                    if (sid is null)
+                    {
+                        WriteDebug("No SID found in the certificate, the Issuer/SID alternative identity can't be created.");
+                    }
+                    else
+                    {
+                        WriteDebug($"Found SID {sid} in the certificate.");
+                    }
+                    string? issuerSid = sid is null ? null : $"X509:<I>{_certificate.Issuer}<SID>{sid}";
+
                     // Create alternative identities object
                     AlternativeIdentites alternativeIdentites = new AlternativeIdentites
                     (
@@ -108,7 +122,8 @@ namespace powershellYK.Cmdlets.Other
                         "", //alternativeIdentites.X509RFC822 = $"X509:<I>{}";
                         serialNumber,
                         $"X509:<SKI>{((X509SubjectKeyIdentifierExtension)stringSKI!).SubjectKeyIdentifier}",
-                        $"X509:<SHA1-PUKEY>{_certificate.Thumbprint}"
+                        $"X509:<SHA1-PUKEY>{_certificate.Thumbprint}",
+                        issuerSid
                     );
 
                     WriteObject(alternativeIdentites);

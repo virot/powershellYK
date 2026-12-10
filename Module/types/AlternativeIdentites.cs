@@ -12,7 +12,8 @@
 ///     $rfc822,
 ///     $issuerSerial,
 ///     $ski,
-///     $sha1Key
+///     $sha1Key,
+///     $issuerSid
 /// )
 /// 
 /// .EXAMPLE
@@ -53,6 +54,9 @@ namespace powershellYK
         // X.509 SHA1 public key format
         public string? X509SHA1PublicKey { get; }
 
+        // X.509 issuer and SID format, requires the SID to be present in the certificate
+        public string? X509IssuerSID { get; }
+
         // Creates a new instance of alternative identities
         public AlternativeIdentites(
             string? sshAuthorizedKey,
@@ -61,7 +65,8 @@ namespace powershellYK
             string? x509RFC822,
             string? x509IssuerSerialNumber,
             string? x509SKI,
-            string? x509SHA1PublicKey)
+            string? x509SHA1PublicKey,
+            string? x509IssuerSID = null)
         {
             sshAuthorizedkey = sshAuthorizedKey;
             X509IssuerSubject = x509IssuerSubject;
@@ -70,6 +75,7 @@ namespace powershellYK
             X509IssuerSerialNumber = x509IssuerSerialNumber;
             X509SKI = x509SKI;
             X509SHA1PublicKey = x509SHA1PublicKey;
+            X509IssuerSID = x509IssuerSID;
         }
     }
 }

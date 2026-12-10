@@ -32,6 +32,8 @@ ConvertTo-AltSecurity -CertificateRequest <PSObject> [<CommonParameters>]
 
 Creates all altSecurityIdentities and ssh keys for a given certificate. The altSecurityIdentities are created by taking the certificate's subject and issuer and creating a UPN and SPN from them. The ssh keys are created by taking the certificate's public key and creating the public part of a ssh key pair from it.
 
+The X509IssuerSID property is the Issuer/SID alternative security identity, used for strong certificate mapping, and is only created if the certificate contains the SID of the account. The SID is read from the NTDS CA security extension (1.3.6.1.4.1.311.25.2) or from a SID URI in the subject alternative name (URL=tag:microsoft.com,2022-09-14:sid:\<SID\>).
+
 ## EXAMPLES
 
 ### Example 1
@@ -49,6 +51,8 @@ X509IssuerSerialNumber : X509:<I>CN=test-WIN-UNORS4P71FA-CA, DC=test, DC=virot,
                          DC=eu<SR>4D0000079348418CEBD4B0991C000000000793
 X509SKI                : X509:<SKI>E53887FCE0909BB0FF283E5255846B0DD5D86591
 X509SHA1PublicKey      : X509:<SHA1-PUKEY>DE8C524F6EB39431DD4CDAAEC965BE7143CCCD79
+X509IssuerSID          : X509:<I>CN=test-WIN-UNORS4P71FA-CA, DC=test, DC=virot,
+                         DC=eu<SID>S-1-5-21-3115709231-3062884184-850958272-1104
 ```
 
 Create all versions of altSecurityIdentities and ssh keys for the certificate SignedCertificate.cer
